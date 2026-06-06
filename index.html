@@ -1,0 +1,2454 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>代谢24小时 — 一个大学生身体的一天</title>
+<style>
+:root {
+  --bone: #F7F3EC;
+  --bone-dark: #EBE3D5;
+  --flesh: #E8B4B8;
+  --flesh-light: #F2D4D7;
+  --vein: #4A6FA5;
+  --vein-light: #7BA3CC;
+  --vein-dark: #2C4A7C;
+  --fat: #F2D184;
+  --fat-light: #F9E9B8;
+  --blood: #C44D4D;
+  --blood-light: #E07878;
+  --tissue: #D4A893;
+  --tissue-light: #E8CFC0;
+  --organ: #8B4557;
+  --dark: #2C2416;
+  --dark-soft: #5C4A3A;
+  --paper: #FDFAF5;
+  --ink: #1A1410;
+  --success: #5B8C5A;
+  --warning: #D4953A;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+@font-face {
+  font-family: 'BodyText';
+  src: local('Georgia'), local('Noto Serif SC'), local('STSong'), local('SimSun');
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: var(--paper);
+  color: var(--dark);
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ── Texture overlay ── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  opacity: 0.03;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ── Navigation dots ── */
+.nav-dots {
+  position: fixed;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.nav-dot {
+  width: 10px; height: 10px;
+  border-radius: 50%;
+  background: var(--bone-dark);
+  border: 2px solid var(--tissue);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.nav-dot.active { background: var(--blood); border-color: var(--blood); transform: scale(1.4); }
+.nav-dot.done { background: var(--vein); border-color: var(--vein); }
+
+@media (max-width: 768px) {
+  .nav-dots { right: 8px; gap: 8px; }
+  .nav-dot { width: 8px; height: 8px; }
+}
+
+/* ── Hero Section ── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 2rem;
+  position: relative;
+  background: linear-gradient(180deg, var(--bone) 0%, var(--flesh-light) 40%, var(--bone) 100%);
+}
+
+.hero-organ {
+  position: absolute;
+  opacity: 0.06;
+  pointer-events: none;
+}
+.hero-organ.heart { top: 10%; left: 5%; width: 120px; height: 120px; animation: float 8s ease-in-out infinite; }
+.hero-organ.liver { top: 20%; right: 8%; width: 140px; height: 100px; animation: float 10s ease-in-out infinite 1s; }
+.hero-organ.stomach { bottom: 15%; left: 10%; width: 100px; height: 110px; animation: float 9s ease-in-out infinite 2s; }
+.hero-organ.intestine { bottom: 10%; right: 5%; width: 160px; height: 80px; animation: float 11s ease-in-out infinite 0.5s; }
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  33% { transform: translateY(-15px) rotate(1deg); }
+  66% { transform: translateY(8px) rotate(-1deg); }
+}
+
+.hero h1 {
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  color: var(--dark);
+  position: relative;
+  z-index: 1;
+  line-height: 1.1;
+}
+.hero h1 .accent {
+  display: block;
+  color: var(--blood);
+  font-size: 0.5em;
+  letter-spacing: 0.15em;
+  font-weight: 500;
+  margin-top: 0.3em;
+}
+.hero .subtitle {
+  margin-top: 1.5rem;
+  font-size: 1.1rem;
+  color: var(--dark-soft);
+  max-width: 400px;
+  position: relative;
+  z-index: 1;
+}
+.hero .start-btn {
+  margin-top: 2.5rem;
+  padding: 16px 48px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  border: none;
+  border-radius: 50px;
+  background: var(--blood);
+  color: white;
+  cursor: pointer;
+  position: relative;
+  z-index: 1;
+  transition: all 0.3s ease;
+  letter-spacing: 0.05em;
+  box-shadow: 0 4px 24px rgba(196,77,77,0.3);
+}
+.hero .start-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 32px rgba(196,77,77,0.4);
+}
+.hero .start-btn:active { transform: scale(0.96); }
+
+/* Scroll down indicator */
+.scroll-indicator {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  color: var(--tissue);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  animation: bounce 2s ease-in-out infinite;
+  z-index: 1;
+}
+.scroll-indicator svg { width: 20px; height: 20px; }
+@keyframes bounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(8px); }
+}
+
+/* ── Scene Sections ── */
+.scene {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  position: relative;
+  scroll-snap-align: start;
+}
+
+.scene-container {
+  width: 100%;
+  max-width: 640px;
+  position: relative;
+  z-index: 1;
+}
+
+.scene-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 2rem;
+}
+.scene-time {
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--blood);
+  letter-spacing: -0.02em;
+}
+.scene-location {
+  font-size: 1rem;
+  color: var(--dark-soft);
+  font-weight: 500;
+}
+.scene-icon {
+  font-size: 2.5rem;
+  line-height: 1;
+}
+
+.scene-card {
+  background: white;
+  border-radius: 24px;
+  padding: 2rem;
+  box-shadow: 0 2px 24px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.04);
+  position: relative;
+}
+
+/* ── Scene 1: Canteen ── */
+.category-tabs {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 1rem;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  flex-wrap: wrap;
+}
+.category-tabs::-webkit-scrollbar { display: none; }
+.category-tab {
+  padding: 8px 14px;
+  border-radius: 20px;
+  border: 2px solid var(--bone-dark);
+  background: white;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.25s ease;
+  color: var(--dark-soft);
+}
+.category-tab:hover { border-color: var(--tissue); background: var(--bone); }
+.category-tab.active {
+  background: var(--blood);
+  color: white;
+  border-color: var(--blood);
+}
+.food-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 1.5rem;
+  min-height: 120px;
+}
+.food-grid .empty-category {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 2rem;
+  color: var(--tissue);
+  font-size: 0.9rem;
+}
+.food-item {
+  padding: 14px 10px;
+  border-radius: 14px;
+  background: var(--bone);
+  border: 2px dashed var(--bone-dark);
+  cursor: grab;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  user-select: none;
+  position: relative;
+}
+.food-item:active { cursor: grabbing; transform: scale(0.95); }
+.food-item.selected {
+  border-color: var(--blood);
+  background: var(--flesh-light);
+  opacity: 0.4;
+  pointer-events: none;
+}
+.food-item .food-emoji { font-size: 1.8rem; display: block; margin-bottom: 4px; }
+.food-item .food-stats { font-size: 0.7rem; color: var(--dark-soft); margin-top: 2px; }
+
+.tray-zone {
+  border: 3px dashed var(--bone-dark);
+  border-radius: 20px;
+  padding: 1.2rem;
+  min-height: 80px;
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  background: var(--bone);
+  transition: all 0.3s ease;
+  margin-bottom: 1rem;
+}
+.tray-zone.active { border-color: var(--blood); background: var(--flesh-light); }
+.tray-zone .tray-placeholder {
+  color: var(--tissue);
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+.tray-item {
+  padding: 8px 14px;
+  background: white;
+  border-radius: 10px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  transition: all 0.2s ease;
+  animation: popIn 0.3s ease;
+}
+@keyframes popIn {
+  0% { transform: scale(0); opacity: 0; }
+  70% { transform: scale(1.1); }
+  100% { transform: scale(1); opacity: 1; }
+}
+
+.meters {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 1.5rem;
+}
+.meter {
+  flex: 1;
+  text-align: center;
+}
+.meter-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+}
+.meter-bar {
+  height: 10px;
+  border-radius: 10px;
+  background: var(--bone-dark);
+  overflow: hidden;
+  margin-bottom: 4px;
+}
+.meter-fill {
+  height: 100%;
+  border-radius: 10px;
+  transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.meter-fill.oil { background: var(--fat); }
+.meter-fill.salt { background: var(--vein); }
+.meter-fill.sugar { background: var(--flesh); }
+.meter-value {
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.meal-result {
+  display: none;
+  background: linear-gradient(135deg, var(--flesh-light), var(--fat-light));
+  padding: 1.5rem;
+  border-radius: 16px;
+  text-align: center;
+  animation: fadeUp 0.4s ease;
+}
+.meal-result.show { display: block; }
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ── Scene 2: Library ── */
+.library-scene {
+  transition: background-color 0.5s ease;
+  border-radius: 24px;
+  padding: 2rem;
+  text-align: center;
+}
+.library-timer {
+  font-size: 5rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  color: var(--vein);
+  transition: color 0.5s ease;
+  letter-spacing: -0.03em;
+}
+.library-status {
+  font-size: 0.9rem;
+  color: var(--dark-soft);
+  margin-top: 0.5rem;
+  transition: all 0.3s ease;
+}
+.vein-progress {
+  margin-top: 1.5rem;
+  height: 6px;
+  border-radius: 6px;
+  background: var(--bone-dark);
+  overflow: hidden;
+}
+.vein-fill {
+  height: 100%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--vein-light), var(--blood));
+  transition: width 1s linear;
+}
+.stand-up-btn {
+  margin-top: 2rem;
+  padding: 14px 36px;
+  border: 2px solid var(--vein);
+  border-radius: 50px;
+  background: transparent;
+  color: var(--vein);
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.stand-up-btn:hover {
+  background: var(--vein);
+  color: white;
+}
+
+.reminder-toast {
+  position: fixed;
+  top: 80px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-120px);
+  background: var(--blood);
+  color: white;
+  padding: 14px 28px;
+  border-radius: 50px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  z-index: 200;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  box-shadow: 0 4px 20px rgba(196,77,77,0.4);
+}
+.reminder-toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ── Scene 3: Queue ── */
+.queue-visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 1.5rem;
+  transition: transform 0.1s ease;
+}
+.queue-person {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  transition: all 0.4s ease;
+}
+.queue-person.waiting { background: var(--fat-light); }
+.queue-person.you { background: var(--blood); color: white; font-size: 0.8rem; font-weight: 700; animation: pulse 1.5s ease-in-out infinite; }
+.queue-person.done { background: var(--bone-dark); opacity: 0.3; }
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(196,77,77,0.4); }
+  50% { box-shadow: 0 0 0 16px rgba(196,77,77,0); }
+}
+
+.advance-btn {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 16px;
+  background: var(--vein);
+  color: white;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.advance-btn:active { transform: scale(0.96); }
+.advance-btn:disabled { background: var(--bone-dark); color: var(--tissue); cursor: not-allowed; }
+
+.anxiety-popup {
+  position: fixed;
+  top: 40%;
+  left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  background: white;
+  padding: 1.5rem 2rem;
+  border-radius: 20px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  z-index: 300;
+  text-align: center;
+  font-weight: 600;
+  font-size: 1rem;
+  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  cursor: pointer;
+  max-width: 300px;
+}
+.anxiety-popup.show { transform: translate(-50%, -50%) scale(1); }
+.anxiety-popup .close-hint { font-size: 0.7rem; color: var(--tissue); margin-top: 8px; }
+
+/* ── Scene 4: PE / Fitness Test ── */
+.fear-slider-group { margin-bottom: 2rem; }
+.fear-slider-group label {
+  display: block;
+  font-weight: 700;
+  margin-bottom: 8px;
+  font-size: 0.95rem;
+}
+.fear-slider-group input[type=range] {
+  width: 100%;
+  -webkit-appearance: none;
+  height: 8px;
+  border-radius: 8px;
+  background: linear-gradient(90deg, var(--vein-light), var(--blood));
+  outline: none;
+}
+.fear-slider-group input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 32px; height: 32px;
+  border-radius: 50%;
+  background: var(--blood);
+  cursor: pointer;
+  box-shadow: 0 2px 12px rgba(196,77,77,0.3);
+}
+.fear-value { text-align: center; font-size: 2rem; font-weight: 900; color: var(--blood); margin-top: 4px; }
+
+.click-test-zone {
+  width: 100%;
+  height: 200px;
+  border-radius: 24px;
+  background: var(--bone);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+  border: 3px dashed var(--bone-dark);
+}
+.click-test-zone.active { border-color: var(--blood); background: var(--flesh-light); }
+.click-test-zone .click-count {
+  font-size: 4rem;
+  font-weight: 900;
+  color: var(--blood);
+  transition: transform 0.1s ease;
+}
+.click-test-zone .click-label { font-size: 0.9rem; color: var(--dark-soft); }
+.click-test-zone .timer-bar {
+  position: absolute;
+  bottom: 0; left: 0;
+  height: 6px;
+  background: var(--blood);
+  transition: width 0.1s linear;
+}
+
+.pe-result { display: none; text-align: center; margin-top: 1.5rem; animation: fadeUp 0.4s ease; }
+.pe-result.show { display: block; }
+.pe-comparison { display: flex; gap: 20px; justify-content: center; margin-top: 1rem; }
+.pe-stat { text-align: center; }
+.pe-stat-value { font-size: 2.5rem; font-weight: 900; }
+.pe-stat-label { font-size: 0.8rem; color: var(--dark-soft); }
+
+/* ── Scene 5: Late Night Delivery ── */
+.darkness-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 50;
+  background: rgba(0,0,0,0);
+  transition: background 0.5s ease;
+}
+
+.time-slider-group { margin-bottom: 2rem; }
+.time-slider-group input[type=range] {
+  width: 100%;
+  -webkit-appearance: none;
+  height: 6px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--fat-light), var(--vein-dark));
+  outline: none;
+}
+.time-slider-group input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 36px; height: 36px;
+  border-radius: 50%;
+  background: var(--vein-dark);
+  cursor: pointer;
+  box-shadow: 0 2px 12px rgba(44,74,124,0.3);
+}
+.time-display {
+  font-size: 3rem;
+  font-weight: 900;
+  text-align: center;
+  color: var(--vein-dark);
+  transition: color 0.5s ease;
+}
+
+.food-recommendation {
+  text-align: center;
+  padding: 1.5rem;
+  background: var(--bone);
+  border-radius: 16px;
+  margin: 1rem 0;
+  transition: all 0.5s ease;
+}
+.food-rec-emoji { font-size: 4rem; transition: all 0.3s ease; }
+.food-rec-name { font-size: 1.3rem; font-weight: 700; margin-top: 8px; }
+.food-rec-warning { font-size: 0.8rem; color: var(--blood); margin-top: 6px; }
+
+.digestion-burden {
+  margin-top: 1rem;
+  text-align: center;
+}
+.digestion-bar {
+  height: 12px;
+  border-radius: 12px;
+  background: var(--bone-dark);
+  overflow: hidden;
+  margin-top: 8px;
+}
+.digestion-fill {
+  height: 100%;
+  border-radius: 12px;
+  background: linear-gradient(90deg, var(--success), var(--warning), var(--blood));
+  transition: width 0.5s ease;
+}
+
+/* ── Scene 6: Social Dinner ── */
+.chat-area {
+  background: var(--bone);
+  border-radius: 20px;
+  padding: 1.5rem;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 1rem;
+  overflow-y: auto;
+  max-height: 320px;
+}
+.chat-msg {
+  max-width: 80%;
+  padding: 12px 18px;
+  border-radius: 18px;
+  font-size: 0.9rem;
+  animation: msgIn 0.3s ease;
+}
+@keyframes msgIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.chat-msg.friend {
+  align-self: flex-start;
+  background: white;
+  border-bottom-left-radius: 6px;
+}
+.chat-msg.you {
+  align-self: flex-end;
+  background: var(--vein);
+  color: white;
+  border-bottom-right-radius: 6px;
+}
+.chat-msg.system {
+  align-self: center;
+  background: transparent;
+  color: var(--dark-soft);
+  font-size: 0.8rem;
+  font-style: italic;
+}
+
+.response-options {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.response-btn {
+  flex: 1;
+  min-width: 80px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  border: 2px solid var(--bone-dark);
+  background: white;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+}
+.response-btn:hover { border-color: var(--vein); background: var(--vein-light); color: white; }
+.response-btn.urgent { animation: urgentPulse 0.5s ease-in-out infinite; }
+@keyframes urgentPulse {
+  0%, 100% { border-color: var(--bone-dark); }
+  50% { border-color: var(--blood); box-shadow: 0 0 0 4px rgba(196,77,77,0.15); }
+}
+
+.social-meters { display: flex; gap: 12px; margin-top: 1rem; }
+.social-meter {
+  flex: 1;
+  text-align: center;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.social-meter-bar {
+  height: 8px;
+  border-radius: 8px;
+  background: var(--bone-dark);
+  overflow: hidden;
+  margin-top: 4px;
+}
+.social-meter-fill {
+  height: 100%;
+  border-radius: 8px;
+  transition: width 0.4s ease;
+}
+.social-meter-fill.pressure { background: var(--warning); }
+.social-meter-fill.alcohol { background: var(--blood); }
+
+/* ── Report Section ── */
+.report-section {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  background: linear-gradient(180deg, var(--bone) 0%, var(--flesh-light) 100%);
+  position: relative;
+}
+.report-card {
+  width: 100%;
+  max-width: 500px;
+  background: white;
+  border-radius: 24px;
+  padding: 2.5rem 2rem;
+  box-shadow: 0 8px 48px rgba(0,0,0,0.08);
+  position: relative;
+  overflow: hidden;
+}
+.report-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 6px;
+  background: linear-gradient(90deg, var(--blood), var(--vein), var(--fat), var(--flesh));
+}
+.report-header {
+  text-align: center;
+  margin-bottom: 2rem;
+  padding-top: 0.5rem;
+}
+.report-header h2 {
+  font-size: 1.5rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+.report-header .report-subtitle {
+  font-size: 0.8rem;
+  color: var(--dark-soft);
+  margin-top: 4px;
+}
+
+.report-body-part {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 0;
+  border-bottom: 1px dotted var(--bone-dark);
+}
+.report-body-part .part-icon { font-size: 1.4rem; width: 36px; text-align: center; }
+.report-body-part .part-name { flex: 1; font-weight: 600; font-size: 0.9rem; margin-left: 10px; }
+.report-body-part .part-score {
+  font-weight: 900;
+  font-size: 0.9rem;
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+.score-good { background: #E8F5E9; color: var(--success); }
+.score-warn { background: #FFF3E0; color: var(--warning); }
+.score-bad { background: #FFEBEE; color: var(--blood); }
+
+.burden-index {
+  text-align: center;
+  margin: 2rem 0;
+}
+.burden-circle {
+  width: 120px; height: 120px;
+  border-radius: 50%;
+  margin: 0 auto 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background: conic-gradient(var(--blood) var(--burden-angle, 0deg), var(--bone-dark) var(--burden-angle, 0deg));
+}
+.burden-circle::after {
+  content: '';
+  width: 90px; height: 90px;
+  border-radius: 50%;
+  background: white;
+  position: absolute;
+}
+.burden-circle .burden-value {
+  position: relative;
+  z-index: 1;
+  font-size: 2rem;
+  font-weight: 900;
+  color: var(--dark);
+}
+.burden-circle .burden-unit {
+  position: relative;
+  z-index: 1;
+  font-size: 0.7rem;
+  color: var(--dark-soft);
+}
+
+.report-slogan {
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--organ);
+  padding: 1rem;
+  background: var(--flesh-light);
+  border-radius: 12px;
+  margin: 1rem 0;
+}
+.report-date {
+  text-align: right;
+  font-size: 0.75rem;
+  color: var(--tissue);
+  margin-top: 1rem;
+}
+
+.share-btn {
+  width: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 50px;
+  background: var(--dark);
+  color: white;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  margin-top: 1rem;
+  transition: all 0.3s ease;
+}
+.share-btn:hover { background: var(--ink); transform: translateY(-2px); }
+
+.restart-btn {
+  width: 100%;
+  padding: 14px;
+  border: 2px solid var(--bone-dark);
+  border-radius: 50px;
+  background: transparent;
+  color: var(--dark-soft);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  margin-top: 8px;
+  transition: all 0.3s ease;
+}
+.restart-btn:hover { border-color: var(--dark); color: var(--dark); }
+
+/* ── Scene background decorations ── */
+.scene-bg-decor {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.04;
+}
+.scene-bg-decor.vessels {
+  top: 0; right: 0; bottom: 0; width: 200px;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 8px,
+    var(--vein) 8px,
+    var(--vein) 10px
+  );
+}
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  .scene { padding: 3rem 1rem; }
+  .scene-card { padding: 1.2rem; border-radius: 18px; }
+  .food-grid { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+  .food-item { padding: 10px 6px; font-size: 0.8rem; }
+  .food-item .food-emoji { font-size: 1.4rem; }
+  .meters { gap: 8px; }
+  .library-timer { font-size: 3.5rem; }
+  .report-card { padding: 1.5rem 1.2rem; }
+}
+
+/* ── Scene transition ── */
+.scene {
+  opacity: 0.4;
+  transition: opacity 0.6s ease;
+}
+.scene.visible { opacity: 1; }
+
+/* Confetti */
+.confetti {
+  position: fixed;
+  pointer-events: none;
+  z-index: 999;
+  animation: confettiFall 1.5s ease-in forwards;
+}
+@keyframes confettiFall {
+  0% { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+}
+
+/* Share toast */
+.share-toast {
+  position: fixed;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%) translateY(100px);
+  background: var(--dark);
+  color: white;
+  padding: 14px 28px;
+  border-radius: 50px;
+  font-weight: 700;
+  font-size: 0.9rem;
+  z-index: 500;
+  transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+  pointer-events: none;
+}
+.share-toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- Navigation dots -->
+<nav class="nav-dots" id="navDots">
+  <div class="nav-dot active" data-scene="0" title="首页"></div>
+  <div class="nav-dot" data-scene="1" title="早餐"></div>
+  <div class="nav-dot" data-scene="2" title="图书馆"></div>
+  <div class="nav-dot" data-scene="3" title="午餐"></div>
+  <div class="nav-dot" data-scene="4" title="快递点"></div>
+  <div class="nav-dot" data-scene="5" title="体育课"></div>
+  <div class="nav-dot" data-scene="6" title="晚餐"></div>
+  <div class="nav-dot" data-scene="7" title="深夜"></div>
+  <div class="nav-dot" data-scene="8" title="聚餐"></div>
+  <div class="nav-dot" data-scene="9" title="报告"></div>
+</nav>
+
+<!-- Reminder toast -->
+<div class="reminder-toast" id="reminderToast"></div>
+
+<!-- Anxiety popup -->
+<div class="anxiety-popup" id="anxietyPopup">
+  <div id="anxietyText"></div>
+  <div class="close-hint">👆 点击关闭</div>
+</div>
+
+<!-- Darkness overlay for scene 5 -->
+<div class="darkness-overlay" id="darknessOverlay"></div>
+
+<!-- Share toast -->
+<div class="share-toast" id="shareToast">📋 截图已保存到剪贴板（可长按保存图片分享）</div>
+
+<!-- ════════════════════════ HERO ════════════════════════ -->
+<section class="hero" id="scene0">
+  <!-- Decorative organs -->
+  <svg class="hero-organ heart" viewBox="0 0 120 120"><path d="M60 30c-15-20-40-10-45 10-3 15 5 30 20 45 10 10 20 18 25 18s15-8 25-18c15-15 23-30 20-45-5-20-30-30-45-10z" fill="var(--blood)" opacity="0.8"/></svg>
+  <svg class="hero-organ liver" viewBox="0 0 140 100"><ellipse cx="70" cy="50" rx="60" ry="42" fill="var(--organ)"/><path d="M20 50c0-30 20-45 50-45s50 15 50 45-20 45-50 45-50-15-50-45z" fill="var(--organ)" opacity="0.6"/></svg>
+  <svg class="hero-organ stomach" viewBox="0 0 100 110"><ellipse cx="50" cy="55" rx="40" ry="45" fill="var(--flesh)"/><path d="M30 30c10-20 30-25 40-20" stroke="var(--vein)" stroke-width="3" fill="none"/></svg>
+  <svg class="hero-organ intestine" viewBox="0 0 160 80"><path d="M10 40c10-15 20 15 30-10s20 15 30-10 20 20 30-5 20 15 30-10 20 10 20-5" stroke="var(--flesh)" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+
+  <h1>代谢<span class="accent">24 小时</span></h1>
+  <p class="subtitle">一个大学生身体的一天。<br>你的每个选择，器官都在记账。</p>
+  <button class="start-btn" onclick="scrollToScene(1)">开 始 体 验</button>
+  <div class="scroll-indicator">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+    滚动探索
+  </div>
+</section>
+
+<!-- ════════════════════════ SCENE 1: 早餐 ════════════════════════ -->
+<section class="scene" id="scene1">
+  <div class="scene-container">
+    <div class="scene-header">
+      <span class="scene-icon">🌅</span>
+      <div>
+        <div class="scene-time">07:30</div>
+        <div class="scene-location">学生食堂 · 早餐档</div>
+      </div>
+    </div>
+    <div class="scene-card" id="mealCard-breakfast">
+      <p style="font-size:0.9rem;color:var(--dark-soft);margin-bottom:0.8rem;text-align:center;">
+        👆 点击分类标签选早餐（最多3样），不吃可以跳过
+      </p>
+      <div class="category-tabs" id="categoryTabs-breakfast"></div>
+      <div class="food-grid" id="foodGrid-breakfast"></div>
+
+      <div style="font-size:0.8rem;font-weight:700;color:var(--dark-soft);margin-bottom:6px;">🥘 你的餐盘（<span id="trayCount-breakfast">0</span>/3）</div>
+      <div class="tray-zone" id="trayZone-breakfast">
+        <span class="tray-placeholder">点击上方菜品添加到餐盘…</span>
+      </div>
+
+      <div class="meters">
+        <div class="meter"><div class="meter-label" style="color:var(--fat)">🛢️ 油脂</div><div class="meter-bar"><div class="meter-fill oil" id="oilMeter-breakfast" style="width:0%"></div></div><div class="meter-value" id="oilValue-breakfast">0</div></div>
+        <div class="meter"><div class="meter-label" style="color:var(--vein)">🧂 盐分</div><div class="meter-bar"><div class="meter-fill salt" id="saltMeter-breakfast" style="width:0%"></div></div><div class="meter-value" id="saltValue-breakfast">0</div></div>
+        <div class="meter"><div class="meter-label" style="color:var(--flesh)">🍬 糖分</div><div class="meter-bar"><div class="meter-fill sugar" id="sugarMeter-breakfast" style="width:0%"></div></div><div class="meter-value" id="sugarValue-breakfast">0</div></div>
+      </div>
+
+      <div class="meal-result" id="mealResult-breakfast">
+        <div style="font-size:2rem;margin-bottom:8px;" id="mealEmoji-breakfast"></div>
+        <div style="font-weight:700;font-size:1.1rem;" id="mealTitle-breakfast"></div>
+        <div style="font-size:0.85rem;color:var(--dark-soft);margin-top:6px;" id="mealDesc-breakfast"></div>
+        <div style="margin-top:12px;font-size:0.8rem;color:var(--blood);" id="mealTip-breakfast"></div>
+      </div>
+
+      <button class="skip-meal-btn" id="skipBtn-breakfast" onclick="skipMeal('breakfast')" style="width:100%;margin-top:1rem;padding:12px;border:2px dashed var(--bone-dark);border-radius:14px;background:transparent;color:var(--dark-soft);font-size:0.9rem;font-weight:600;cursor:pointer;transition:all 0.3s ease;">⏭️ 跳过早餐（不吃早饭是常态…）</button>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════ SCENE 2: 图书馆 ════════════════════════ -->
+<section class="scene" id="scene2">
+  <div class="scene-container">
+    <div class="scene-header">
+      <span class="scene-icon">📚</span>
+      <div>
+        <div class="scene-time">10:00</div>
+        <div class="scene-location">图书馆自习区 · 已入座</div>
+      </div>
+    </div>
+    <div class="scene-card library-scene" id="libraryScene">
+      <div class="library-timer" id="libraryTimer">00:00</div>
+      <div class="library-status" id="libraryStatus">血液流动正常，代谢活跃</div>
+      <div class="vein-progress">
+        <div class="vein-fill" id="veinFill" style="width:0%"></div>
+      </div>
+      <div style="font-size:0.75rem;color:var(--dark-soft);margin-top:6px;">血管通畅度</div>
+      <button class="stand-up-btn" id="standUpBtn" onclick="standUp()">🚶 起身活动</button>
+      <div style="margin-top:1rem;font-size:0.8rem;color:var(--dark-soft);">
+        ⏱️ 每坐30秒，血液循环减慢8%
+      </div>
+      <div style="margin-top:0.5rem;display:flex;gap:8px;justify-content:center;">
+        <button onclick="toggleLibraryTimer()" id="libStartBtn" style="padding:8px 20px;border-radius:20px;border:2px solid var(--vein);background:var(--vein);color:white;font-weight:600;cursor:pointer;font-size:0.85rem;">▶ 开始计时</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════ SCENE 3: 午餐 ════════════════════════ -->
+<section class="scene" id="scene3">
+  <div class="scene-container">
+    <div class="scene-header">
+      <span class="scene-icon">🍱</span>
+      <div>
+        <div class="scene-time">12:00</div>
+        <div class="scene-location">学生食堂 · 午餐档</div>
+      </div>
+    </div>
+    <div class="scene-card" id="mealCard-lunch">
+      <p style="font-size:0.9rem;color:var(--dark-soft);margin-bottom:0.8rem;text-align:center;">
+        👆 一上午的课结束了，好好搭配你的午餐（最多4样）
+      </p>
+      <div class="category-tabs" id="categoryTabs-lunch"></div>
+      <div class="food-grid" id="foodGrid-lunch"></div>
+
+      <div style="font-size:0.8rem;font-weight:700;color:var(--dark-soft);margin-bottom:6px;">🥘 你的餐盘（<span id="trayCount-lunch">0</span>/4）</div>
+      <div class="tray-zone" id="trayZone-lunch">
+        <span class="tray-placeholder">点击上方菜品添加到餐盘…</span>
+      </div>
+
+      <div class="meters">
+        <div class="meter"><div class="meter-label" style="color:var(--fat)">🛢️ 油脂</div><div class="meter-bar"><div class="meter-fill oil" id="oilMeter-lunch" style="width:0%"></div></div><div class="meter-value" id="oilValue-lunch">0</div></div>
+        <div class="meter"><div class="meter-label" style="color:var(--vein)">🧂 盐分</div><div class="meter-bar"><div class="meter-fill salt" id="saltMeter-lunch" style="width:0%"></div></div><div class="meter-value" id="saltValue-lunch">0</div></div>
+        <div class="meter"><div class="meter-label" style="color:var(--flesh)">🍬 糖分</div><div class="meter-bar"><div class="meter-fill sugar" id="sugarMeter-lunch" style="width:0%"></div></div><div class="meter-value" id="sugarValue-lunch">0</div></div>
+      </div>
+
+      <div class="meal-result" id="mealResult-lunch">
+        <div style="font-size:2rem;margin-bottom:8px;" id="mealEmoji-lunch"></div>
+        <div style="font-weight:700;font-size:1.1rem;" id="mealTitle-lunch"></div>
+        <div style="font-size:0.85rem;color:var(--dark-soft);margin-top:6px;" id="mealDesc-lunch"></div>
+        <div style="margin-top:12px;font-size:0.8rem;color:var(--blood);" id="mealTip-lunch"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════ SCENE 4: 快递点 ════════════════════════ -->
+<section class="scene" id="scene4">
+  <div class="scene-container">
+    <div class="scene-header">
+      <span class="scene-icon">📦</span>
+      <div>
+        <div class="scene-time">12:30</div>
+        <div class="scene-location">快递点 · 排队取件</div>
+      </div>
+    </div>
+    <div class="scene-card" id="queueCard">
+      <p style="font-size:0.9rem;color:var(--dark-soft);margin-bottom:1rem;text-align:center;">
+        前方还有 <strong id="queueCount">6</strong> 个人，点击按钮往前挪…
+      </p>
+      <div class="queue-visual" id="queueVisual"></div>
+      <button class="advance-btn" id="advanceBtn" onclick="advanceQueue()">👣 往前挪一步</button>
+      <div style="margin-top:1rem;text-align:center;font-size:0.8rem;color:var(--dark-soft);">
+        排队用时：<strong id="queueTime">0</strong> 秒 | 焦虑指数：<span id="queueAnxiety" style="color:var(--warning);font-weight:700;">0%</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════ SCENE 4: 体育课 ════════════════════════ -->
+<!-- ════════════════════════ SCENE 5: 体育课 ════════════════════════ -->
+<section class="scene" id="scene5">
+  <div class="scene-container">
+    <div class="scene-header">
+      <span class="scene-icon">🏃</span>
+      <div>
+        <div class="scene-time">15:00</div>
+        <div class="scene-location">体育场 · 体测进行中</div>
+      </div>
+    </div>
+    <div class="scene-card" id="peCard">
+      <div class="fear-slider-group">
+        <label>😰 你对体测的恐惧值有多少？</label>
+        <input type="range" min="1" max="10" value="5" id="fearSlider" oninput="updateFear()">
+        <div class="fear-value" id="fearValue">5</div>
+      </div>
+      <div class="click-test-zone" id="clickZone" onclick="handlePEClick(event)">
+        <div class="click-count" id="clickCount">0</div>
+        <div class="click-label" id="clickLabel">👆 点击这里开始体测<br>（5秒内疯狂点击模拟跑步）</div>
+        <div class="timer-bar" id="peTimerBar" style="width:100%"></div>
+      </div>
+      <div class="pe-result" id="peResult">
+        <div style="font-size:1.2rem;font-weight:700;margin-bottom:1rem;">📊 体测分析</div>
+        <div class="pe-comparison">
+          <div class="pe-stat">
+            <div class="pe-stat-value" style="color:var(--blood);">😰 <span id="peFearScore">-</span></div>
+            <div class="pe-stat-label">恐惧预期</div>
+          </div>
+          <div style="font-size:2rem;color:var(--tissue);align-self:center;">→</div>
+          <div class="pe-stat">
+            <div class="pe-stat-value" style="color:var(--vein);">🏅 <span id="peRealScore">-</span></div>
+            <div class="pe-stat-label">实际表现</div>
+          </div>
+        </div>
+        <div id="peInsight" style="margin-top:1rem;font-weight:600;color:var(--organ);"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════ SCENE 5: 深夜外卖 ════════════════════════ -->
+<!-- ════════════════════════ SCENE 6: 晚餐 ════════════════════════ -->
+<section class="scene" id="scene6">
+  <div class="scene-container">
+    <div class="scene-header">
+      <span class="scene-icon">🍽️</span>
+      <div>
+        <div class="scene-time">18:00</div>
+        <div class="scene-location">学生食堂 · 晚餐档</div>
+      </div>
+    </div>
+    <div class="scene-card" id="mealCard-dinner">
+      <p style="font-size:0.9rem;color:var(--dark-soft);margin-bottom:0.8rem;text-align:center;">
+        👆 晚餐时间！记得"早餐吃好，午餐吃饱，晚餐吃少"（最多4样）
+      </p>
+      <div class="category-tabs" id="categoryTabs-dinner"></div>
+      <div class="food-grid" id="foodGrid-dinner"></div>
+
+      <div style="font-size:0.8rem;font-weight:700;color:var(--dark-soft);margin-bottom:6px;">🥘 你的餐盘（<span id="trayCount-dinner">0</span>/4）</div>
+      <div class="tray-zone" id="trayZone-dinner">
+        <span class="tray-placeholder">点击上方菜品添加到餐盘…</span>
+      </div>
+
+      <div class="meters">
+        <div class="meter"><div class="meter-label" style="color:var(--fat)">🛢️ 油脂</div><div class="meter-bar"><div class="meter-fill oil" id="oilMeter-dinner" style="width:0%"></div></div><div class="meter-value" id="oilValue-dinner">0</div></div>
+        <div class="meter"><div class="meter-label" style="color:var(--vein)">🧂 盐分</div><div class="meter-bar"><div class="meter-fill salt" id="saltMeter-dinner" style="width:0%"></div></div><div class="meter-value" id="saltValue-dinner">0</div></div>
+        <div class="meter"><div class="meter-label" style="color:var(--flesh)">🍬 糖分</div><div class="meter-bar"><div class="meter-fill sugar" id="sugarMeter-dinner" style="width:0%"></div></div><div class="meter-value" id="sugarValue-dinner">0</div></div>
+      </div>
+
+      <div class="meal-result" id="mealResult-dinner">
+        <div style="font-size:2rem;margin-bottom:8px;" id="mealEmoji-dinner"></div>
+        <div style="font-weight:700;font-size:1.1rem;" id="mealTitle-dinner"></div>
+        <div style="font-size:0.85rem;color:var(--dark-soft);margin-top:6px;" id="mealDesc-dinner"></div>
+        <div style="margin-top:12px;font-size:0.8rem;color:var(--blood);" id="mealTip-dinner"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════ SCENE 7: 深夜外卖 ════════════════════════ -->
+<section class="scene" id="scene7">
+  <div class="scene-container">
+    <div class="scene-header">
+      <span class="scene-icon">🌙</span>
+      <div>
+        <div class="scene-time">23:00</div>
+        <div class="scene-location">宿舍 · 深夜外卖时间</div>
+      </div>
+    </div>
+    <div class="scene-card" style="position:relative;">
+      <p style="font-size:0.9rem;color:var(--dark-soft);margin-bottom:1rem;text-align:center;">
+        🌙 滑动选择现在的时间，看看你面前会出现什么食物…
+      </p>
+      <div class="time-display" id="nightTime">23:00</div>
+      <div class="time-slider-group">
+        <input type="range" min="20" max="26" value="23" id="nightSlider" oninput="updateNightTime()">
+        <div style="display:flex;justify-content:space-between;font-size:0.7rem;color:var(--dark-soft);">
+          <span>20:00</span><span>22:00</span><span>00:00</span><span>02:00</span>
+        </div>
+      </div>
+      <div class="food-recommendation" id="foodRec">
+        <div class="food-rec-emoji" id="foodRecEmoji">🍎</div>
+        <div class="food-rec-name" id="foodRecName">水果沙拉</div>
+        <div class="food-rec-warning" id="foodRecWarning"></div>
+      </div>
+      <div class="digestion-burden">
+        <div style="font-size:0.85rem;font-weight:600;">🌡️ 夜间消化负担</div>
+        <div class="digestion-bar">
+          <div class="digestion-fill" id="digestionFill" style="width:20%"></div>
+        </div>
+        <div id="digestionLabel" style="font-size:0.75rem;color:var(--success);margin-top:4px;">轻松 · 胃可以休息</div>
+      </div>
+      <button id="orderBtn" onclick="confirmOrder()" style="width:100%;margin-top:1rem;padding:14px;border:none;border-radius:14px;background:var(--vein-dark);color:white;font-size:1rem;font-weight:700;cursor:pointer;transition:all 0.3s ease;">🛒 下单（确认选择）</button>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════ SCENE 8: 聚餐 ════════════════════════ -->
+<section class="scene" id="scene8">
+  <div class="scene-container">
+    <div class="scene-header">
+      <span class="scene-icon">🍻</span>
+      <div>
+        <div class="scene-time">21:00</div>
+        <div class="scene-location">校外餐厅 · 朋友聚餐</div>
+      </div>
+    </div>
+    <div class="scene-card" id="socialCard">
+      <div class="chat-area" id="chatArea">
+        <div class="chat-msg system">👥 你坐在圆桌旁，朋友们开始点菜…</div>
+      </div>
+      <div class="response-options" id="responseOptions">
+        <button class="response-btn" onclick="socialRespond(0)">—</button>
+        <button class="response-btn" onclick="socialRespond(1)">—</button>
+        <button class="response-btn" onclick="socialRespond(2)">—</button>
+      </div>
+      <div class="social-meters">
+        <div class="social-meter">
+          <div>😰 社交压力</div>
+          <div class="social-meter-bar"><div class="social-meter-fill pressure" id="pressureFill" style="width:0%"></div></div>
+          <div id="pressureLabel">0%</div>
+        </div>
+        <div class="social-meter">
+          <div>🍺 酒精摄入</div>
+          <div class="social-meter-bar"><div class="social-meter-fill alcohol" id="alcoholFill" style="width:0%"></div></div>
+          <div id="alcoholLabel">0杯</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════ REPORT ════════════════════════ -->
+<section class="report-section" id="scene9">
+  <div class="report-card" id="reportCard">
+    <div class="report-header">
+      <h2>🧬 今日代谢体检报告</h2>
+      <div class="report-subtitle">METABOLIC CHECKUP REPORT</div>
+      <div style="font-size:0.75rem;color:var(--tissue);margin-top:4px;">编号：<span id="reportId"></span></div>
+    </div>
+
+    <div id="reportBody"></div>
+
+    <div class="burden-index">
+      <div style="font-size:0.8rem;color:var(--dark-soft);margin-bottom:8px;">📊 身体负担指数</div>
+      <div class="burden-circle" id="burdenCircle" style="--burden-angle:0deg">
+        <div class="burden-value" id="burdenValue">0</div>
+        <div class="burden-unit">/ 100</div>
+      </div>
+      <div id="burdenLabel" style="font-weight:600;"></div>
+    </div>
+
+    <div class="report-slogan" id="reportSlogan"></div>
+
+    <div style="display:flex;gap:8px;">
+      <button class="share-btn" onclick="shareReport()">📸 截图分享报告</button>
+    </div>
+    <button class="restart-btn" onclick="restartAll()">🔄 重新体验</button>
+    <div class="report-date" id="reportDate"></div>
+
+    <div style="text-align:center;margin-top:1rem;font-size:0.7rem;color:var(--tissue);">
+      ⚠️ 本报告为创意作品，不代表医学建议
+    </div>
+  </div>
+</section>
+
+<script>
+// ════════════════════════ GLOBAL STATE ════════════════════════
+const state = {
+  currentScene: 0,
+  // Scene 2 (Library)
+  libSeconds: 0,
+  libTimerId: null,
+  libRunning: false,
+  totalSitTime: 0,
+  reminderCount: 0,
+  // Scene 4 (Queue)
+  queueRemaining: 6,
+  queueTotalWait: 0,
+  queueTimerId: null,
+  queueAnxiety: 0,
+  anxietyPopupTimer: null,
+  queueDone: false,
+  // Scene 5 (PE)
+  fearValue: 5,
+  peClicks: 0,
+  peRunning: false,
+  peTimerId: null,
+  peDone: false,
+  // Scene 7 (Late Night)
+  nightHour: 23,
+  orderConfirmed: false,
+  digestionBurden: 0,
+  // Scene 8 (Social)
+  socialPressure: 0,
+  socialAlcohol: 0,
+  socialRound: 0,
+  socialTimers: [],
+  socialDone: false,
+  // Report
+  scores: {}
+};
+
+// ════════════════════════ FOOD DATA ════════════════════════
+const mealConfig = {
+  breakfast: {
+    title: '🥐 早餐',
+    time: '07:30',
+    location: '学生食堂 · 早餐档',
+    maxItems: 3,
+    categories: {
+      '🥐 主食': [
+        { name: '肉包子', emoji: '🥟', oil: 30, salt: 55, sugar: 8, desc: '经典早餐' },
+        { name: '素包子', emoji: '🫘', oil: 10, salt: 35, sugar: 5, desc: '清淡之选' },
+        { name: '油条', emoji: '🥖', oil: 90, salt: 45, sugar: 5, desc: '油炸面食' },
+        { name: '煎饼果子', emoji: '🫓', oil: 55, salt: 70, sugar: 10, desc: '混合碳水' },
+        { name: '馒头', emoji: '🥖', oil: 2, salt: 5, sugar: 5, desc: '朴实主食' },
+      ],
+      '🥚 蛋奶': [
+        { name: '茶叶蛋', emoji: '🥚', oil: 10, salt: 60, sugar: 2, desc: '优质蛋白' },
+        { name: '水煮蛋', emoji: '🥚', oil: 5, salt: 15, sugar: 1, desc: '纯净蛋白' },
+        { name: '牛奶', emoji: '🥛', oil: 8, salt: 8, sugar: 12, desc: '补钙首选' },
+        { name: '甜豆浆', emoji: '💧', oil: 5, salt: 5, sugar: 40, desc: '含糖饮品' },
+      ],
+      '🥣 粥羹': [
+        { name: '小米粥', emoji: '🥣', oil: 2, salt: 2, sugar: 3, desc: '养胃暖身' },
+        { name: '白粥+咸菜', emoji: '🍚', oil: 3, salt: 70, sugar: 3, desc: '咸菜高盐' },
+        { name: '皮蛋瘦肉粥', emoji: '🥘', oil: 15, salt: 55, sugar: 3, desc: '荤素搭配' },
+      ],
+      '🍠 粗粮': [
+        { name: '蒸红薯', emoji: '🍠', oil: 2, salt: 2, sugar: 25, desc: '天然粗粮' },
+        { name: '玉米', emoji: '🌽', oil: 3, salt: 2, sugar: 12, desc: '膳食纤维' },
+        { name: '全麦面包', emoji: '🍞', oil: 8, salt: 20, sugar: 15, desc: '西式早餐' },
+      ],
+    },
+  },
+  lunch: {
+    title: '🍱 午餐',
+    time: '12:00',
+    location: '学生食堂 · 午餐档',
+    maxItems: 4,
+    categories: {
+      '🍚 主食': [
+        { name: '白米饭', emoji: '🍚', oil: 2, salt: 2, sugar: 5, desc: '精制碳水' },
+        { name: '蛋炒饭', emoji: '🍛', oil: 65, salt: 55, sugar: 8, desc: '高油炒制' },
+        { name: '炸酱面', emoji: '🍝', oil: 60, salt: 80, sugar: 15, desc: '重口面食' },
+        { name: '白馒头', emoji: '🥖', oil: 2, salt: 5, sugar: 5, desc: '朴实主食' },
+      ],
+      '🥩 荤菜': [
+        { name: '红烧肉', emoji: '🥩', oil: 85, salt: 70, sugar: 20, desc: '高脂高盐' },
+        { name: '炸鸡排', emoji: '🍗', oil: 95, salt: 60, sugar: 10, desc: '油炸警告' },
+        { name: '清蒸鱼', emoji: '🐟', oil: 10, salt: 25, sugar: 5, desc: '优质蛋白' },
+        { name: '糖醋里脊', emoji: '🍖', oil: 70, salt: 50, sugar: 75, desc: '高糖高油' },
+        { name: '宫保鸡丁', emoji: '🍗', oil: 55, salt: 65, sugar: 20, desc: '麻辣重口' },
+      ],
+      '🥬 素菜': [
+        { name: '炒青菜', emoji: '🥬', oil: 15, salt: 20, sugar: 5, desc: '清淡健康' },
+        { name: '番茄炒蛋', emoji: '🍅', oil: 40, salt: 35, sugar: 30, desc: '酸甜适中' },
+        { name: '麻婆豆腐', emoji: '🌶️', oil: 60, salt: 90, sugar: 10, desc: '重盐重油' },
+        { name: '凉拌黄瓜', emoji: '🥒', oil: 8, salt: 25, sugar: 5, desc: '清爽低卡' },
+        { name: '蒜蓉西兰花', emoji: '🥦', oil: 20, salt: 30, sugar: 5, desc: '营养均衡' },
+      ],
+      '🍲 汤品': [
+        { name: '紫菜蛋花汤', emoji: '🍜', oil: 5, salt: 40, sugar: 2, desc: '清淡汤品' },
+        { name: '排骨汤', emoji: '🍖', oil: 45, salt: 55, sugar: 5, desc: '荤汤油脂' },
+        { name: '酸辣汤', emoji: '🥘', oil: 25, salt: 85, sugar: 8, desc: '重盐刺激' },
+      ],
+      '🧁 饮品': [
+        { name: '可乐', emoji: '🥤', oil: 0, salt: 5, sugar: 95, desc: '纯糖水' },
+        { name: '奶茶(中杯)', emoji: '🧋', oil: 15, salt: 10, sugar: 85, desc: '液态糖弹' },
+        { name: '白开水', emoji: '💧', oil: 0, salt: 0, sugar: 0, desc: '完美选择' },
+      ],
+    },
+  },
+  dinner: {
+    title: '🍽️ 晚餐',
+    time: '18:00',
+    location: '学生食堂 · 晚餐档',
+    maxItems: 4,
+    categories: {
+      '🍚 主食': [
+        { name: '白米饭', emoji: '🍚', oil: 2, salt: 2, sugar: 5, desc: '精制碳水' },
+        { name: '杂粮饭', emoji: '🍚', oil: 2, salt: 2, sugar: 3, desc: '低GI选择' },
+        { name: '炸酱面', emoji: '🍝', oil: 60, salt: 80, sugar: 15, desc: '晚餐太heavy' },
+        { name: '小米粥', emoji: '🥣', oil: 2, salt: 2, sugar: 3, desc: '养胃轻食' },
+      ],
+      '🥩 荤菜': [
+        { name: '红烧肉', emoji: '🥩', oil: 85, salt: 70, sugar: 20, desc: '晚餐慎选' },
+        { name: '清蒸鱼', emoji: '🐟', oil: 10, salt: 25, sugar: 5, desc: '优质蛋白' },
+        { name: '鸡胸肉沙拉', emoji: '🥗', oil: 8, salt: 20, sugar: 5, desc: '健身之选' },
+        { name: '炒牛肉', emoji: '🥩', oil: 45, salt: 50, sugar: 10, desc: '中等油脂' },
+      ],
+      '🥬 素菜': [
+        { name: '炒青菜', emoji: '🥬', oil: 15, salt: 20, sugar: 5, desc: '清淡健康' },
+        { name: '番茄炒蛋', emoji: '🍅', oil: 40, salt: 35, sugar: 30, desc: '酸甜适中' },
+        { name: '凉拌黄瓜', emoji: '🥒', oil: 8, salt: 25, sugar: 5, desc: '清爽低卡' },
+        { name: '蒜蓉西兰花', emoji: '🥦', oil: 20, salt: 30, sugar: 5, desc: '营养均衡' },
+        { name: '地三鲜', emoji: '🍆', oil: 70, salt: 55, sugar: 15, desc: '过油蔬菜' },
+      ],
+      '🍲 汤品': [
+        { name: '紫菜蛋花汤', emoji: '🍜', oil: 5, salt: 40, sugar: 2, desc: '清淡汤品' },
+        { name: '番茄蛋汤', emoji: '🍅', oil: 8, salt: 30, sugar: 10, desc: '温和暖胃' },
+      ],
+      '🧁 饮品': [
+        { name: '可乐', emoji: '🥤', oil: 0, salt: 5, sugar: 95, desc: '晚间糖水' },
+        { name: '酸奶', emoji: '🥛', oil: 5, salt: 5, sugar: 25, desc: '助消化' },
+        { name: '白开水', emoji: '💧', oil: 0, salt: 0, sugar: 0, desc: '完美选择' },
+      ],
+    },
+  },
+};
+
+// Current meal state
+let currentMeal = 'breakfast';
+let currentMealCategory = '';
+const mealState = {
+  breakfast: { tray: [], oil: 0, salt: 0, sugar: 0, done: false, skipped: false },
+  lunch:     { tray: [], oil: 0, salt: 0, sugar: 0, done: false, skipped: false },
+  dinner:    { tray: [], oil: 0, salt: 0, sugar: 0, done: false, skipped: false },
+};
+
+function getMealFoods(mealType) {
+  const cats = mealConfig[mealType].categories;
+  const flat = [];
+  const map = {};
+  let idx = 0;
+  for (const [cat, items] of Object.entries(cats)) {
+    for (const item of items) {
+      flat.push(item);
+      map[idx] = cat;
+      idx++;
+    }
+  }
+  return { foods: flat, categoryMap: map };
+}
+
+function getMealCategoryKeys(mealType) {
+  return Object.keys(mealConfig[mealType].categories);
+}
+
+// ════════════════════════ SCENE MANAGEMENT ════════════════════════
+function scrollToScene(n) {
+  const el = document.getElementById('scene' + n);
+  if (el) el.scrollIntoView({ behavior: 'smooth' });
+}
+
+function updateNavDots() {
+  const dots = document.querySelectorAll('.nav-dot');
+  dots.forEach((d, i) => {
+    d.classList.remove('active', 'done');
+    if (i === state.currentScene) d.classList.add('active');
+    else if (i < state.currentScene) d.classList.add('done');
+  });
+}
+
+// Intersection Observer
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id.replace('scene', '');
+      state.currentScene = parseInt(id);
+      updateNavDots();
+      entry.target.classList.add('visible');
+
+      // Auto-start scene behaviors
+      if (id === '1' && !mealState.breakfast.done) { initMeal('breakfast'); }
+      if (id === '2' && !state.libRunning && state.libSeconds === 0) { /* wait for user */ }
+      if (id === '3' && !mealState.lunch.done) { initMeal('lunch'); }
+      if (id === '4' && !state.queueDone) { initQueue(); }
+      if (id === '6' && !mealState.dinner.done) { initMeal('dinner'); }
+      if (id === '7') { updateNightTime(); }
+      if (id === '8' && !state.socialDone) { initSocial(); }
+    }
+  });
+}, { threshold: 0.5 });
+
+document.querySelectorAll('.scene, .hero, .report-section').forEach(el => observer.observe(el));
+
+// Nav dot clicks
+document.querySelectorAll('.nav-dot').forEach(dot => {
+  dot.addEventListener('click', () => {
+    scrollToScene(parseInt(dot.dataset.scene));
+  });
+});
+
+// ════════════════════════ MEAL SCENES (1,3,6) ════════════════════════
+function initMeal(mealType) {
+  currentMeal = mealType;
+  const cats = getMealCategoryKeys(mealType);
+  const tabsContainer = document.getElementById('categoryTabs-' + mealType);
+  if (!tabsContainer) return;
+  currentMealCategory = cats[0];
+  tabsContainer.innerHTML = cats.map(cat =>
+    `<button class="category-tab${cat === currentMealCategory ? ' active' : ''}" onclick="switchMealCategory('${mealType}','${cat}')">${cat}</button>`
+  ).join('');
+  renderMealGrid(mealType);
+}
+
+function switchMealCategory(mealType, cat) {
+  currentMealCategory = cat;
+  const tabs = document.querySelectorAll('#categoryTabs-' + mealType + ' .category-tab');
+  tabs.forEach(tab => { tab.classList.toggle('active', tab.textContent === cat); });
+  renderMealGrid(mealType);
+}
+
+function renderMealGrid(mealType) {
+  const grid = document.getElementById('foodGrid-' + mealType);
+  if (!grid) return;
+  const cats = mealConfig[mealType].categories;
+  const items = cats[currentMealCategory];
+  if (!items || items.length === 0) {
+    grid.innerHTML = '<div class="empty-category">这个分类暂无菜品</div>';
+    return;
+  }
+  const { foods, categoryMap } = getMealFoods(mealType);
+  const ms = mealState[mealType];
+
+  // Build lookup: item → global index
+  grid.innerHTML = items.map(item => {
+    const globalIdx = foods.indexOf(item);
+    const isSelected = ms.tray.includes(globalIdx);
+    return `
+      <div class="food-item${isSelected ? ' selected' : ''}" id="food-${mealType}-${globalIdx}" onclick="addToMealTray('${mealType}',${globalIdx})">
+        <span class="food-emoji">${item.emoji}</span>
+        ${item.name}
+        <div class="food-stats">油${item.oil} 盐${item.salt} 糖${item.sugar}</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function addToMealTray(mealType, index) {
+  const cfg = mealConfig[mealType];
+  const ms = mealState[mealType];
+  if (ms.tray.length >= cfg.maxItems || ms.done) return;
+  const { foods, categoryMap } = getMealFoods(mealType);
+  ms.tray.push(index);
+  ms.oil += foods[index].oil;
+  ms.salt += foods[index].salt;
+  ms.sugar += foods[index].sugar;
+  updateMealTray(mealType);
+  updateMealMeters(mealType);
+
+  if (ms.tray.length >= cfg.maxItems) showMealResult(mealType);
+}
+
+function removeFromMealTray(mealType, trayIndex) {
+  const ms = mealState[mealType];
+  if (ms.done) return;
+  const { foods, categoryMap } = getMealFoods(mealType);
+  const foodIndex = ms.tray[trayIndex];
+  ms.oil -= foods[foodIndex].oil;
+  ms.salt -= foods[foodIndex].salt;
+  ms.sugar -= foods[foodIndex].sugar;
+  ms.tray.splice(trayIndex, 1);
+  updateMealTray(mealType);
+  updateMealMeters(mealType);
+  document.getElementById('mealResult-' + mealType).classList.remove('show');
+}
+
+function updateMealTray(mealType) {
+  const zone = document.getElementById('trayZone-' + mealType);
+  const ms = mealState[mealType];
+  const cfg = mealConfig[mealType];
+  const tc = document.getElementById('trayCount-' + mealType);
+  if (tc) tc.textContent = ms.tray.length;
+  if (!zone) return;
+  const { foods, categoryMap } = getMealFoods(mealType);
+
+  if (ms.tray.length === 0) {
+    zone.innerHTML = '<span class="tray-placeholder">点击上方菜品添加到餐盘…</span>';
+    zone.classList.remove('active');
+  } else {
+    zone.classList.add('active');
+    zone.innerHTML = ms.tray.map((fi, i) =>
+      `<div class="tray-item" onclick="removeFromMealTray('${mealType}',${i})" title="点击移除">${foods[fi].emoji} ${foods[fi].name} ✕</div>`
+    ).join('');
+  }
+  renderMealGrid(mealType);
+}
+
+function updateMealMeters(mealType) {
+  const ms = mealState[mealType];
+  const cfg = mealConfig[mealType];
+  const maxItems = cfg.maxItems;
+  const maxOil = 95 * maxItems, maxSalt = 90 * maxItems, maxSugar = 95 * maxItems;
+  const prefix = id => document.getElementById(id + '-' + mealType);
+  const oilM = prefix('oilMeter'); if (oilM) oilM.style.width = Math.min(100, ms.oil / maxOil * 100) + '%';
+  const saltM = prefix('saltMeter'); if (saltM) saltM.style.width = Math.min(100, ms.salt / maxSalt * 100) + '%';
+  const sugarM = prefix('sugarMeter'); if (sugarM) sugarM.style.width = Math.min(100, ms.sugar / maxSugar * 100) + '%';
+  const oilV = prefix('oilValue'); if (oilV) oilV.textContent = ms.oil;
+  const saltV = prefix('saltValue'); if (saltV) saltV.textContent = ms.salt;
+  const sugarV = prefix('sugarValue'); if (sugarV) sugarV.textContent = ms.sugar;
+}
+
+function showMealResult(mealType) {
+  const ms = mealState[mealType];
+  ms.done = true;
+  const cfg = mealConfig[mealType];
+  const totalBurden = (ms.oil + ms.salt * 0.7 + ms.sugar * 0.5) / cfg.maxItems;
+
+  const { foods, categoryMap } = getMealFoods(mealType);
+  const catsInTray = new Set(ms.tray.map(i => categoryMap[i]));
+  const variety = catsInTray.size;
+  const hasDrink = [...catsInTray].some(c => c.includes('饮品'));
+
+  let emoji, title, desc, tip;
+  if (mealType === 'breakfast') {
+    if (totalBurden < 30) {
+      emoji = '🌅'; title = '元气早餐！'; desc = '清淡有营养，给身体一个温和的启动。'; tip = '💡 早餐是一天代谢的开关，你做对了！';
+    } else if (totalBurden < 60) {
+      emoji = '😊'; title = '早餐还行'; desc = '稍有些油腻，但总体OK。'; tip = '💡 油条虽香，搭配豆浆可以中和一下。';
+    } else {
+      emoji = '😰'; title = '早餐过载'; desc = '高油高糖的早餐会让整个上午昏昏欲睡。'; tip = '💡 试试"包子+鸡蛋+粥"的清爽组合。';
+    }
+  } else if (mealType === 'lunch') {
+    if (totalBurden < 35) {
+      emoji = '🌟'; title = '午餐典范！'; desc = '均衡搭配，下午学习效率最高。'; tip = '💡 这种搭配连营养师都会点赞！';
+    } else if (totalBurden < 65) {
+      emoji = '😊'; title = '午餐绿灯'; desc = '总体合理，身体能从容应对。'; tip = variety < 2 ? '💡 再加一道素菜就更均衡了！' : '💡 品类多样，继续保持！';
+    } else {
+      emoji = '😐'; title = '午餐黄灯'; desc = '负担偏重，下午可能会犯困。'; tip = hasDrink ? '💡 含糖饮料让你下午血糖坐过山车。' : '💡 用一荤一素一汤替换两个荤菜试试。';
+    }
+  } else if (mealType === 'dinner') {
+    if (totalBurden < 30) {
+      emoji = '🌟'; title = '轻盈晚餐！'; desc = '晚餐清淡，睡眠质量和明日代谢都会受益。'; tip = '💡 "晚餐吃少"你做到了！';
+    } else if (totalBurden < 55) {
+      emoji = '😊'; title = '晚餐OK'; desc = '稍有些分量，但还过得去。'; tip = '💡 晚餐后记得走动一下，帮助消化。';
+    } else {
+      emoji = '😰'; title = '晚餐过载！'; desc = '高负担晚餐 → 夜间脂肪堆积 → 次日水肿。'; tip = '💡 晚上代谢率下降30%，同样的食物晚上吃更容易胖。';
+    }
+  }
+
+  if (variety >= 3 && totalBurden < 65) tip += ' 🏅 品类丰富度加分！';
+
+  const prefix = id => document.getElementById(id + '-' + mealType);
+  const e = prefix('mealEmoji'); if (e) e.textContent = emoji;
+  const t = prefix('mealTitle'); if (t) t.textContent = title;
+  const d = prefix('mealDesc'); if (d) d.textContent = desc;
+  const p = prefix('mealTip'); if (p) p.textContent = tip;
+  const r = prefix('mealResult'); if (r) r.classList.add('show');
+
+  const skipBtn = document.getElementById('skipBtn-' + mealType);
+  if (skipBtn) skipBtn.style.display = 'none';
+
+  state.scores[mealType] = Math.max(0, Math.round(100 - totalBurden));
+}
+
+function skipMeal(mealType) {
+  const ms = mealState[mealType];
+  ms.skipped = true;
+  ms.done = true;
+  state.scores[mealType] = 40; // penalty for skipping, but not terrible
+  const prefix = id => document.getElementById(id + '-' + mealType);
+  const r = prefix('mealResult');
+  if (r) {
+    r.classList.add('show');
+    const e = prefix('mealEmoji'); if (e) e.textContent = '⏭️';
+    const t = prefix('mealTitle'); if (t) t.textContent = '跳过这一餐';
+    const d = prefix('mealDesc'); if (d) d.textContent = mealType === 'breakfast' ? '不吃早餐会让代谢一整天都处于"节能模式"。' : '跳过一餐不是好习惯，身体会进入饥饿应激状态。';
+    const p = prefix('mealTip'); if (p) p.textContent = mealType === 'breakfast' ? '💡 哪怕吃一个茶叶蛋+豆浆，也比空腹强。' : '💡 规律进餐是代谢健康的基础。';
+  }
+  const skipBtn = document.getElementById('skipBtn-' + mealType);
+  if (skipBtn) skipBtn.style.display = 'none';
+  // Auto-scroll to next scene after a moment
+  const nextSceneMap = { breakfast: 2, lunch: 4, dinner: 7 };
+  setTimeout(() => scrollToScene(nextSceneMap[mealType]), 1500);
+}
+
+// ════════════════════════ SCENE 2: LIBRARY ════════════════════════
+function toggleLibraryTimer() {
+  if (state.libRunning) {
+    stopLibraryTimer();
+  } else {
+    startLibraryTimer();
+  }
+}
+
+function startLibraryTimer() {
+  state.libRunning = true;
+  const btn = document.getElementById('libStartBtn');
+  btn.textContent = '⏸ 暂停';
+  btn.style.background = 'var(--blood)';
+  btn.style.borderColor = 'var(--blood)';
+  btn.style.color = 'white';
+
+  state.libTimerId = setInterval(() => {
+    state.libSeconds++;
+    state.totalSitTime++;
+    updateLibraryDisplay();
+
+    // Reminder every 30 seconds
+    if (state.libSeconds % 30 === 0 && state.libSeconds > 0) {
+      state.reminderCount++;
+      showReminder(`⚠️ 你已经坐了 ${Math.floor(state.libSeconds / 60)} 分${state.libSeconds % 60} 秒，起来走走吧！`);
+    }
+  }, 1000);
+}
+
+function stopLibraryTimer() {
+  state.libRunning = false;
+  clearInterval(state.libTimerId);
+  const btn = document.getElementById('libStartBtn');
+  btn.textContent = '▶ 继续计时';
+  btn.style.background = 'var(--vein)';
+  btn.style.borderColor = 'var(--vein)';
+  btn.style.color = 'white';
+}
+
+function updateLibraryDisplay() {
+  const m = Math.floor(state.libSeconds / 60);
+  const s = state.libSeconds % 60;
+  document.getElementById('libraryTimer').textContent =
+    String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+
+  // Vein blockage: max at 2 hours (7200s)
+  const blockage = Math.min(100, state.libSeconds / 7200 * 100);
+  document.getElementById('veinFill').style.width = blockage + '%';
+
+  // Background color shift
+  const scene = document.getElementById('libraryScene');
+  const r = Math.round(255 - blockage * 0.8);
+  const g = Math.round(255 - blockage * 1.2);
+  const b = Math.round(255 - blockage * 1.5);
+  scene.style.backgroundColor = `rgb(${r},${g},${b})`;
+
+  // Timer color
+  const timer = document.getElementById('libraryTimer');
+  if (blockage < 30) timer.style.color = 'var(--vein)';
+  else if (blockage < 60) timer.style.color = 'var(--warning)';
+  else timer.style.color = 'var(--blood)';
+
+  // Status text
+  const status = document.getElementById('libraryStatus');
+  if (blockage < 20) status.textContent = '血液流动正常，代谢活跃';
+  else if (blockage < 40) status.textContent = '血液循环开始减慢…腿部有轻微肿胀感';
+  else if (blockage < 60) status.textContent = '血管正在承受压力，代谢率明显下降';
+  else if (blockage < 80) status.textContent = '⚠️ 下肢静脉淤血风险上升，血栓风险增加';
+  else status.textContent = '🚨 立即起身！你的血管在发出 SOS 信号';
+}
+
+function standUp() {
+  stopLibraryTimer();
+  state.libSeconds = 0;
+  state.totalSitTime += 0; // keep total
+
+  const scene = document.getElementById('libraryScene');
+  scene.style.backgroundColor = 'white';
+  document.getElementById('libraryTimer').textContent = '00:00';
+  document.getElementById('libraryTimer').style.color = 'var(--vein)';
+  document.getElementById('veinFill').style.width = '0%';
+  document.getElementById('libraryStatus').textContent = '✅ 血液重新流动！做得好，身体感谢你。';
+  document.getElementById('libStartBtn').textContent = '▶ 开始计时';
+  document.getElementById('libStartBtn').style.background = 'var(--vein)';
+  document.getElementById('libStartBtn').style.borderColor = 'var(--vein)';
+  document.getElementById('libStartBtn').style.color = 'white';
+
+  // Score: better if user stands up more often
+  const standScore = Math.min(100, 40 + state.reminderCount * 15);
+  state.scores.library = standScore;
+
+  // Confetti for standing up
+  spawnConfetti(10);
+}
+
+function showReminder(msg) {
+  const toast = document.getElementById('reminderToast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+
+function spawnConfetti(n) {
+  for (let i = 0; i < n; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti';
+    el.style.left = Math.random() * 100 + '%';
+    el.style.top = -(Math.random() * 40) + 'px';
+    el.style.width = (6 + Math.random() * 8) + 'px';
+    el.style.height = (6 + Math.random() * 8) + 'px';
+    el.style.background = ['#C44D4D','#F2D184','#4A6FA5','#E8B4B8','#5B8C5A'][Math.floor(Math.random()*5)];
+    el.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+    el.style.animationDuration = (1 + Math.random() * 2) + 's';
+    el.style.animationDelay = Math.random() * 0.3 + 's';
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 2500);
+  }
+}
+
+// ════════════════════════ SCENE 3: QUEUE ════════════════════════
+function initQueue() {
+  state.queueRemaining = 6;
+  state.queueTotalWait = 0;
+  state.queueAnxiety = 0;
+  state.queueDone = false;
+  if (state.queueTimerId) clearInterval(state.queueTimerId);
+  if (state.anxietyPopupTimer) clearTimeout(state.anxietyPopupTimer);
+  document.getElementById('queueCard').style.transform = '';
+  document.getElementById('anxietyPopup').classList.remove('show');
+  updateQueueVisual();
+  document.getElementById('queueCount').textContent = state.queueRemaining;
+  document.getElementById('queueTime').textContent = '0';
+  document.getElementById('queueAnxiety').textContent = '0%';
+  document.getElementById('advanceBtn').disabled = false;
+
+  // Queue timer
+  state.queueTimerId = setInterval(() => {
+    state.queueTotalWait++;
+    document.getElementById('queueTime').textContent = state.queueTotalWait;
+    state.queueAnxiety = Math.min(100, state.queueTotalWait * 2);
+    document.getElementById('queueAnxiety').textContent = state.queueAnxiety + '%';
+  }, 1000);
+
+  // Schedule first anxiety popup
+  scheduleAnxietyPopup();
+}
+
+function scheduleAnxietyPopup() {
+  if (state.queueDone) return;
+  const delay = 3000 + Math.random() * 5000;
+  state.anxietyPopupTimer = setTimeout(() => {
+    if (state.queueDone) return;
+    showAnxietyPopup();
+  }, delay);
+}
+
+function showAnxietyPopup() {
+  const messages = [
+    '🥤 "要不要顺便买杯奶茶？反正都在排队了…"',
+    '😤 "怎么这么慢啊！前面的人在干嘛？"',
+    '📱 "刷会儿手机吧，反正也动不了…"',
+    '🤔 "要不要叫个跑腿代取？才5块钱…"',
+    '😩 "每次拿快递都要等这么久，烦死了"',
+    '🍩 "旁边就是甜品店，买点东西边等边吃？"',
+  ];
+  document.getElementById('anxietyText').textContent = messages[Math.floor(Math.random() * messages.length)];
+  document.getElementById('anxietyPopup').classList.add('show');
+}
+
+document.getElementById('anxietyPopup').addEventListener('click', () => {
+  document.getElementById('anxietyPopup').classList.remove('show');
+  scheduleAnxietyPopup();
+});
+
+function advanceQueue() {
+  if (state.queueDone) return;
+  state.queueRemaining--;
+  updateQueueVisual();
+  document.getElementById('queueCount').textContent = Math.max(0, state.queueRemaining);
+
+  // Screen shake
+  const card = document.getElementById('queueCard');
+  const intensity = Math.min(8, state.queueAnxiety / 15);
+  card.style.transform = `translateX(${(Math.random()-0.5)*intensity*2}px) translateY(${(Math.random()-0.5)*intensity*2}px)`;
+  setTimeout(() => card.style.transform = '', 100);
+
+  if (state.queueRemaining <= 0) {
+    finishQueue();
+  }
+}
+
+function updateQueueVisual() {
+  const visual = document.getElementById('queueVisual');
+  let html = '';
+  // Waiting people
+  for (let i = 0; i < state.queueRemaining; i++) {
+    html += `<div class="queue-person waiting">🧍</div>`;
+  }
+  // You
+  html += `<div class="queue-person you">你</div>`;
+  // Passed
+  for (let i = 0; i < (6 - state.queueRemaining); i++) {
+    html += `<div class="queue-person done">✅</div>`;
+  }
+  visual.innerHTML = html;
+}
+
+function finishQueue() {
+  state.queueDone = true;
+  clearInterval(state.queueTimerId);
+  clearTimeout(state.anxietyPopupTimer);
+  document.getElementById('anxietyPopup').classList.remove('show');
+  document.getElementById('advanceBtn').disabled = true;
+  document.getElementById('advanceBtn').textContent = '✅ 排到了！';
+  document.getElementById('queueCount').textContent = '0';
+
+  // Score
+  state.scores.queue = Math.max(0, Math.round(100 - state.queueTotalWait * 0.8));
+  spawnConfetti(8);
+}
+
+// ════════════════════════ SCENE 4: PE ════════════════════════
+function updateFear() {
+  state.fearValue = parseInt(document.getElementById('fearSlider').value);
+  document.getElementById('fearValue').textContent = state.fearValue;
+}
+
+function handlePEClick(e) {
+  if (state.peDone) return;
+  if (!state.peRunning) {
+    startPEClickTest();
+  }
+  if (state.peRunning) {
+    state.peClicks++;
+    document.getElementById('clickCount').textContent = state.peClicks;
+    // Scale effect
+    const el = document.getElementById('clickCount');
+    el.style.transform = 'scale(1.15)';
+    setTimeout(() => el.style.transform = 'scale(1)', 80);
+  }
+}
+
+function startPEClickTest() {
+  state.peRunning = true;
+  state.peClicks = 0;
+  document.getElementById('clickCount').textContent = '0';
+  document.getElementById('clickLabel').textContent = '🔥 快点击！！！';
+  document.getElementById('clickZone').classList.add('active');
+  document.getElementById('peResult').classList.remove('show');
+
+  let remaining = 5;
+  const bar = document.getElementById('peTimerBar');
+  bar.style.width = '100%';
+
+  state.peTimerId = setInterval(() => {
+    remaining -= 0.1;
+    bar.style.width = Math.max(0, remaining / 5 * 100) + '%';
+    if (remaining <= 0) {
+      finishPEClickTest();
+    }
+  }, 100);
+}
+
+function finishPEClickTest() {
+  state.peRunning = false;
+  state.peDone = true;
+  clearInterval(state.peTimerId);
+  document.getElementById('clickZone').classList.remove('active');
+  document.getElementById('clickLabel').textContent = '体测结束！';
+  document.getElementById('peTimerBar').style.width = '0%';
+
+  // Score mapping: 0-50 clicks = poor, 50-80 = average, 80+ = good
+  const clicks = state.peClicks;
+  let realScore;
+  if (clicks >= 100) realScore = 95;
+  else if (clicks >= 80) realScore = 80 + (clicks - 80) / 20 * 15;
+  else if (clicks >= 50) realScore = 50 + (clicks - 50) / 30 * 30;
+  else realScore = Math.max(5, clicks / 50 * 50);
+
+  document.getElementById('peFearScore').textContent = (state.fearValue * 10);
+  document.getElementById('peRealScore').textContent = Math.round(realScore);
+
+  const gap = realScore - state.fearValue * 10;
+  let insight;
+  if (gap > 30) {
+    insight = '🌟 你的实际表现远超恐惧预期！恐惧夸大了困难。';
+  } else if (gap > 0) {
+    insight = '💪 你比自己想象的要强！体测没那么可怕。';
+  } else if (gap > -20) {
+    insight = '🤔 恐惧和现实比较接近，多练习可以改善。';
+  } else {
+    insight = '💡 恐惧影响了你，也许可以试试循序渐进的训练。';
+  }
+  document.getElementById('peInsight').textContent = insight;
+  document.getElementById('peResult').classList.add('show');
+
+  // Score
+  state.scores.pe = Math.round(realScore);
+  spawnConfetti(Math.min(20, Math.floor(clicks / 5)));
+}
+
+// ════════════════════════ SCENE 5: LATE NIGHT ════════════════════════
+function updateNightTime() {
+  state.nightHour = parseInt(document.getElementById('nightSlider').value);
+  const h = state.nightHour;
+  const displayH = h > 24 ? '0' + (h - 24) : String(h);
+  const suffix = h >= 24 ? ' (次日)' : '';
+  document.getElementById('nightTime').textContent = displayH + ':00' + suffix;
+
+  // Darkness overlay
+  let darkness = 0;
+  if (h >= 22) darkness = (h - 21) / 5 * 0.7;
+  document.getElementById('darknessOverlay').style.background = `rgba(0,0,0,${Math.min(0.7, darkness)})`;
+
+  // Food recommendation
+  const rec = document.getElementById('foodRec');
+  let emoji, name, warning, burden;
+  if (h < 21) {
+    emoji = '🥗'; name = '轻食沙拉'; warning = '时间还早，可以正常进食'; burden = 15;
+    rec.style.background = '#E8F5E9';
+  } else if (h < 22) {
+    emoji = '🍎'; name = '水果酸奶'; warning = '不错的选择，易消化'; burden = 20;
+    rec.style.background = '#F1F8E9';
+  } else if (h < 23) {
+    emoji = '🍜'; name = '清汤面'; warning = '勉强可以，别加辣'; burden = 45;
+    rec.style.background = '#FFF8E1';
+  } else if (h < 24) {
+    emoji = '🍢'; name = '烤串'; warning = '⚠️ 深夜高脂食物，胃要加班了'; burden = 70;
+    rec.style.background = '#FFF3E0';
+  } else if (h < 25) {
+    emoji = '🍜'; name = '泡面'; warning = '⚠️ 高钠高油，明天脸会肿'; burden = 80;
+    rec.style.background = '#FFEBEE';
+  } else {
+    emoji = '🍗'; name = '炸鸡'; warning = '🚨 最糟糕的选择！胃和肝脏都在哭泣'; burden = 95;
+    rec.style.background = '#FFCDD2';
+  }
+
+  document.getElementById('foodRecEmoji').textContent = emoji;
+  document.getElementById('foodRecName').textContent = name;
+  document.getElementById('foodRecWarning').textContent = warning;
+
+  // Digestion burden bar
+  document.getElementById('digestionFill').style.width = burden + '%';
+  const digLabel = document.getElementById('digestionLabel');
+  if (burden < 30) {
+    digLabel.textContent = '轻松 · 胃可以休息';
+    digLabel.style.color = 'var(--success)';
+  } else if (burden < 60) {
+    digLabel.textContent = '中等 · 消化系统轻度加班';
+    digLabel.style.color = 'var(--warning)';
+  } else {
+    digLabel.textContent = '严重 · 胃酸反流和脂肪堆积风险！';
+    digLabel.style.color = 'var(--blood)';
+  }
+
+  // Night time text color
+  const timeDisplay = document.getElementById('nightTime');
+  if (h >= 24) timeDisplay.style.color = 'var(--blood)';
+  else if (h >= 23) timeDisplay.style.color = 'var(--vein-dark)';
+  else timeDisplay.style.color = 'var(--vein)';
+}
+
+function confirmOrder() {
+  state.orderConfirmed = true;
+  const h = state.nightHour;
+  let burden;
+  if (h < 21) burden = 15;
+  else if (h < 22) burden = 20;
+  else if (h < 23) burden = 45;
+  else if (h < 24) burden = 70;
+  else if (h < 25) burden = 80;
+  else burden = 95;
+  state.digestionBurden = burden;
+
+  const btn = document.getElementById('orderBtn');
+  btn.textContent = '✅ 已下单';
+  btn.style.background = burden > 60 ? 'var(--blood)' : 'var(--success)';
+  btn.disabled = true;
+
+  state.scores.night = Math.round(100 - burden);
+}
+
+// ════════════════════════ SCENE 6: SOCIAL DINNER ════════════════════
+const socialScript = [
+  { from: 'friend', msg: '来来来，先干一杯！🍺', options: ['🍻 干杯！', '🙅 不了谢谢', '🚻 我去趟厕所'], effects: [
+    { pressure: -10, alcohol: 1, reply: '好样的！' },
+    { pressure: 15, alcohol: 0, reply: '不喝？不给面子啊～' },
+    { pressure: 5, alcohol: 0, reply: '快回来啊，等你！' },
+  ]},
+  { from: 'friend', msg: '这个红烧肉超好吃，你尝尝！🥩', options: ['😋 来一块！', '🥬 我吃青菜就好', '🤐 假装没听见'], effects: [
+    { pressure: -10, alcohol: 0, reply: '对吧！好吃吧！' },
+    { pressure: 10, alcohol: 0, reply: '你也太养生了吧…' },
+    { pressure: 20, alcohol: 0, reply: '诶你怎么不吃啊？' },
+  ]},
+  { from: 'friend', msg: '再来一轮！老板，再上两瓶！🍻', options: ['😅 好吧再来一杯', '🛑 真的不能再喝了', '💬 我们聊聊天吧别光喝酒'], effects: [
+    { pressure: -15, alcohol: 1, reply: '这才对嘛！' },
+    { pressure: 25, alcohol: 0, reply: '扫兴！你这人真没意思' },
+    { pressure: 5, alcohol: -0.5, reply: '好吧那聊会儿～' },
+  ]},
+  { from: 'friend', msg: '隔壁桌点了烤鱼，我们也来一条？🐟', options: ['👍 好啊！', '🤷 随便', '💸 太贵了吧…'], effects: [
+    { pressure: -5, alcohol: 0, reply: '痛快！' },
+    { pressure: 5, alcohol: 0, reply: '那就点吧！' },
+    { pressure: 20, alcohol: 0, reply: '你管钱管得真紧啊…' },
+  ]},
+  { from: 'friend', msg: '最后来个甜品收尾？🧁', options: ['🍰 我要！', '⏰ 太晚了该回去了', '🤝 你们吃吧我看着'], effects: [
+    { pressure: -5, alcohol: 0, reply: '甜食是第二个胃！' },
+    { pressure: 10, alcohol: 0, reply: '才几点啊就要走？' },
+    { pressure: 5, alcohol: 0, reply: '那你看着我们吃哈哈' },
+  ]},
+];
+
+function initSocial() {
+  state.socialPressure = 0;
+  state.socialAlcohol = 0;
+  state.socialRound = 0;
+  state.socialDone = false;
+  state.socialTimers.forEach(t => clearTimeout(t));
+  state.socialTimers = [];
+  document.getElementById('chatArea').innerHTML = '<div class="chat-msg system">👥 你坐在圆桌旁，朋友们开始点菜…</div>';
+  document.getElementById('pressureFill').style.width = '0%';
+  document.getElementById('alcoholFill').style.width = '0%';
+  document.getElementById('pressureLabel').textContent = '0%';
+  document.getElementById('alcoholLabel').textContent = '0杯';
+  nextSocialRound();
+}
+
+function nextSocialRound() {
+  if (state.socialRound >= socialScript.length) {
+    finishSocial();
+    return;
+  }
+  const round = socialScript[state.socialRound];
+
+  // Add friend message
+  addChatMessage('friend', round.msg);
+
+  // Show response options
+  const opts = document.getElementById('responseOptions');
+  opts.innerHTML = round.options.map((opt, i) =>
+    `<button class="response-btn urgent" id="resp${i}" onclick="socialRespond(${i})">${opt}</button>`
+  ).join('');
+
+  // Timer: auto-select first option after 5 seconds
+  const timer = setTimeout(() => {
+    if (!state.socialDone && state.socialRound < socialScript.length) {
+      addChatMessage('system', '⏰ 时间到！你犹豫太久，默认选了第一个…');
+      socialRespond(0);
+    }
+  }, 5000);
+  state.socialTimers.push(timer);
+
+  // Make buttons pulse after 3s
+  setTimeout(() => {
+    document.querySelectorAll('#responseOptions .response-btn').forEach(b => b.classList.add('urgent'));
+  }, 3000);
+}
+
+function socialRespond(choiceIndex) {
+  if (state.socialDone) return;
+  state.socialTimers.forEach(t => clearTimeout(t));
+  state.socialTimers = [];
+
+  const round = socialScript[state.socialRound];
+  const effect = round.effects[choiceIndex];
+
+  // Add user response
+  addChatMessage('you', round.options[choiceIndex]);
+
+  // Add friend reaction
+  setTimeout(() => {
+    addChatMessage('friend', effect.reply);
+  }, 500);
+
+  // Update meters
+  state.socialPressure = Math.min(100, Math.max(0, state.socialPressure + effect.pressure));
+  state.socialAlcohol = Math.max(0, state.socialAlcohol + effect.alcohol);
+
+  document.getElementById('pressureFill').style.width = state.socialPressure + '%';
+  document.getElementById('alcoholFill').style.width = Math.min(100, state.socialAlcohol * 20) + '%';
+  document.getElementById('pressureLabel').textContent = state.socialPressure + '%';
+  document.getElementById('alcoholLabel').textContent = state.socialAlcohol.toFixed(1) + '杯';
+
+  // Color coding
+  const pressureFill = document.getElementById('pressureFill');
+  if (state.socialPressure > 60) pressureFill.style.background = 'var(--blood)';
+  else if (state.socialPressure > 30) pressureFill.style.background = 'var(--warning)';
+
+  state.socialRound++;
+
+  setTimeout(() => nextSocialRound(), 1000);
+}
+
+function addChatMessage(type, text) {
+  const area = document.getElementById('chatArea');
+  const div = document.createElement('div');
+  div.className = 'chat-msg ' + type;
+  div.textContent = text;
+  area.appendChild(div);
+  area.scrollTop = area.scrollHeight;
+}
+
+function finishSocial() {
+  state.socialDone = true;
+  document.getElementById('responseOptions').innerHTML = '<div style="text-align:center;color:var(--dark-soft);padding:1rem;">🍽️ 聚餐结束</div>';
+  addChatMessage('system', '🏠 聚餐结束，你走在回宿舍的路上……');
+
+  // Score
+  const score = Math.round(100 - state.socialPressure * 0.7 - state.socialAlcohol * 15);
+  state.scores.social = Math.max(5, score);
+
+  // If user managed well
+  if (state.socialPressure < 30 && state.socialAlcohol < 2) {
+    addChatMessage('system', '🌟 你做得很棒！温和而坚定地保护了自己的身体边界。');
+  }
+}
+
+// ════════════════════════ REPORT ════════════════════════
+function generateReport() {
+  // Fill any missing scores with defaults
+  if (!state.scores.breakfast) state.scores.breakfast = 50;
+  if (!state.scores.lunch) state.scores.lunch = 50;
+  if (!state.scores.dinner) state.scores.dinner = 50;
+  if (!state.scores.library) state.scores.library = 50;
+  if (!state.scores.queue) state.scores.queue = 40;
+  if (!state.scores.pe) state.scores.pe = 50;
+  if (!state.scores.night) state.scores.night = 60;
+  if (!state.scores.social) state.scores.social = 50;
+
+  const parts = [
+    { icon: '🌅', name: '早餐代谢', score: state.scores.breakfast, key: 'breakfast' },
+    { icon: '🍱', name: '午餐代谢', score: state.scores.lunch, key: 'lunch' },
+    { icon: '🍽️', name: '晚餐代谢', score: state.scores.dinner, key: 'dinner' },
+    { icon: '📚', name: '久坐循环', score: state.scores.library, key: 'library' },
+    { icon: '📦', name: '排队焦虑', score: state.scores.queue, key: 'queue' },
+    { icon: '🏃', name: '运动表现', score: state.scores.pe, key: 'pe' },
+    { icon: '🌙', name: '深夜进食', score: state.scores.night, key: 'night' },
+    { icon: '🍻', name: '社交压力', score: state.scores.social, key: 'social' },
+  ];
+
+  // Report body
+  let bodyHTML = '';
+  parts.forEach(p => {
+    let cls = p.score >= 70 ? 'score-good' : p.score >= 40 ? 'score-warn' : 'score-bad';
+    let word = p.score >= 70 ? '良好' : p.score >= 40 ? '注意' : '警告';
+    bodyHTML += `
+      <div class="report-body-part">
+        <span class="part-icon">${p.icon}</span>
+        <span class="part-name">${p.name}</span>
+        <span>${word}</span>
+        <span class="part-score ${cls}">${p.score}</span>
+      </div>
+    `;
+  });
+  document.getElementById('reportBody').innerHTML = bodyHTML;
+
+  // Burden index
+  const avgScore = parts.reduce((s, p) => s + p.score, 0) / parts.length;
+  const burden = Math.round(100 - avgScore);
+  document.getElementById('burdenValue').textContent = burden;
+  document.getElementById('burdenCircle').style.setProperty('--burden-angle', (burden / 100 * 360) + 'deg');
+
+  let burdenLabel, burdenColor;
+  if (burden < 30) {
+    burdenLabel = '🟢 低负担 — 你的身体今天过得不错！';
+    burdenColor = 'var(--success)';
+  } else if (burden < 60) {
+    burdenLabel = '🟡 中等负担 — 身体在努力维持平衡';
+    burdenColor = 'var(--warning)';
+  } else {
+    burdenLabel = '🔴 高负担 — 你的器官们今天很辛苦';
+    burdenColor = 'var(--blood)';
+  }
+  document.getElementById('burdenLabel').textContent = burdenLabel;
+  document.getElementById('burdenLabel').style.color = burdenColor;
+
+  // Slogan
+  const slogans = [
+    '你的身体是你最忠实的室友——对它好一点。',
+    '每一次选择，都有人在看不见的地方加班：你的肝脏。',
+    '代谢不是数学题，但每个数字背后都是真实的器官。',
+    '身体不会说话，但它一直在记账。',
+    '你今天对身体的每一分将就，未来都会变成病历。',
+    '在食堂和外卖之间，你的胃没有投票权——但你有。',
+  ];
+  document.getElementById('reportSlogan').textContent = slogans[Math.floor(Math.random() * slogans.length)];
+
+  // Report ID and date
+  document.getElementById('reportId').textContent = 'MET-' + Date.now().toString(36).slice(-8).toUpperCase();
+  document.getElementById('reportDate').textContent = '报告生成：' + new Date().toLocaleDateString('zh-CN', {
+    year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit'
+  });
+
+  // Scroll to report
+  setTimeout(() => scrollToScene(9), 500);
+}
+
+function shareReport() {
+  const card = document.getElementById('reportCard');
+
+  // Try modern sharing / copy as image
+  if (navigator.clipboard) {
+    const text = '🧬 代谢24小时体检报告\n' +
+      '身体负担指数：' + document.getElementById('burdenValue').textContent + '/100\n' +
+      document.getElementById('reportSlogan').textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const toast = document.getElementById('shareToast');
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    });
+  }
+
+  // Also try Web Share API
+  if (navigator.share) {
+    navigator.share({
+      title: '代谢24小时 — 身体体检报告',
+      text: '看看你的身体今天过得怎么样？' + document.getElementById('reportSlogan').textContent,
+    }).catch(() => {});
+  }
+}
+
+// Watch for report section to generate
+const reportObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      generateReport();
+      reportObserver.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.3 });
+reportObserver.observe(document.getElementById('scene9'));
+
+function restartAll() {
+  Object.assign(state, {
+    currentScene: 0,
+    tray: [], oil: 0, salt: 0, sugar: 0, mealDone: false,
+    libSeconds: 0, totalSitTime: 0, reminderCount: 0,
+    queueRemaining: 6, queueTotalWait: 0, queueAnxiety: 0, queueDone: false,
+    fearValue: 5, peClicks: 0, peRunning: false, peDone: false,
+    nightHour: 23, orderConfirmed: false, digestionBurden: 0,
+    socialPressure: 0, socialAlcohol: 0, socialRound: 0, socialDone: false,
+    scores: {}
+  });
+
+  if (state.libTimerId) { clearInterval(state.libTimerId); state.libTimerId = null; state.libRunning = false; }
+  if (state.queueTimerId) { clearInterval(state.queueTimerId); state.queueTimerId = null; }
+  if (state.peTimerId) { clearInterval(state.peTimerId); state.peTimerId = null; }
+  state.socialTimers.forEach(t => clearTimeout(t));
+  state.socialTimers = [];
+  currentMealCategory = '';
+  document.getElementById('anxietyPopup').classList.remove('show');
+  document.getElementById('darknessOverlay').style.background = 'rgba(0,0,0,0)';
+
+  // Reset meal state
+  for (const mt of ['breakfast', 'lunch', 'dinner']) {
+    Object.assign(mealState[mt], { tray: [], oil: 0, salt: 0, sugar: 0, done: false, skipped: false });
+    ['mealResult','mealEmoji','mealTitle','mealDesc','mealTip','trayZone','trayCount',
+     'oilMeter','saltMeter','sugarMeter','oilValue','saltValue','sugarValue'].forEach(suffix => {
+      const el = document.getElementById(suffix + '-' + mt);
+      if (!el) return;
+      if (suffix === 'mealResult') el.classList.remove('show');
+      else if (suffix === 'trayZone') { el.innerHTML = '<span class="tray-placeholder">点击上方菜品添加到餐盘…</span>'; el.classList.remove('active'); }
+      else if (suffix === 'trayCount') el.textContent = '0';
+      else if (suffix.startsWith('oilMeter') || suffix.startsWith('saltMeter') || suffix.startsWith('sugarMeter')) el.style.width = '0%';
+      else if (suffix.startsWith('oilValue') || suffix.startsWith('saltValue') || suffix.startsWith('sugarValue')) el.textContent = '0';
+    });
+    const skipBtn = document.getElementById('skipBtn-' + mt);
+    if (skipBtn) skipBtn.style.display = '';
+    // Re-init categories
+    initMeal(mt);
+  }
+
+  // Reset other UI
+  document.getElementById('peResult').classList.remove('show');
+  document.getElementById('libraryScene').style.backgroundColor = 'white';
+  document.getElementById('libraryTimer').textContent = '00:00';
+  document.getElementById('libraryTimer').style.color = 'var(--vein)';
+  document.getElementById('veinFill').style.width = '0%';
+  document.getElementById('libraryStatus').textContent = '血液流动正常，代谢活跃';
+  document.getElementById('libStartBtn').textContent = '▶ 开始计时';
+  document.getElementById('libStartBtn').style.background = 'var(--vein)';
+  document.getElementById('libStartBtn').style.borderColor = 'var(--vein)';
+  document.getElementById('libStartBtn').style.color = 'white';
+  document.getElementById('advanceBtn').disabled = false;
+  document.getElementById('advanceBtn').textContent = '👣 往前挪一步';
+  document.getElementById('clickZone').classList.remove('active');
+  document.getElementById('clickCount').textContent = '0';
+  document.getElementById('clickLabel').innerHTML = '👆 点击这里开始体测<br>（5秒内疯狂点击模拟跑步）';
+  document.getElementById('peTimerBar').style.width = '100%';
+  document.getElementById('orderBtn').textContent = '🛒 下单（确认选择）';
+  document.getElementById('orderBtn').style.background = 'var(--vein-dark)';
+  document.getElementById('orderBtn').disabled = false;
+  document.getElementById('pressureFill').style.width = '0%';
+  document.getElementById('alcoholFill').style.width = '0%';
+  document.getElementById('pressureLabel').textContent = '0%';
+  document.getElementById('alcoholLabel').textContent = '0杯';
+  document.getElementById('fearValue').textContent = '5';
+  document.getElementById('fearSlider').value = '5';
+  document.getElementById('foodRec').style.background = '#FFF3E0';
+  document.getElementById('digestionFill').style.width = '70%';
+
+  initQueue();
+  updateNightTime();
+
+  // Re-observe report
+  reportObserver.observe(document.getElementById('scene9'));
+
+  scrollToScene(0);
+  setTimeout(() => scrollToScene(0), 100);
+}
+
+// ════════════════════════ INIT ════════════════════════
+initMeal('breakfast');
+initMeal('lunch');
+initMeal('dinner');
+updateFear();
+updateNightTime();
+
+// Start queue timer only when scene is visible
+const queueObserverInit = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting && !state.queueDone && !state.queueTimerId) {
+      initQueue();
+      queueObserverInit.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.5 });
+queueObserverInit.observe(document.getElementById('scene4'));
+
+// Keyboard shortcut: Enter to advance queue
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && state.currentScene === 4 && !state.queueDone) {
+    advanceQueue();
+  }
+});
+
+console.log('🧬 代谢24小时 — 已就绪');
+console.log('💡 提示：滚动浏览9个场景（三餐+图书馆+快递+体育+深夜+聚餐），完成后查看代谢体检报告');
+console.log('📱 支持手机和电脑访问');
+</script>
+</body>
+</html>
