@@ -941,6 +941,40 @@ body::before {
   pointer-events: none;
 }
 .share-toast.show { transform: translateX(-50%) translateY(0); }
+
+/* ── Coffee Section ── */
+.coffee-section {
+  margin-top: 1.5rem;
+  padding-top: 1.2rem;
+  border-top: 1px dotted var(--bone-dark);
+}
+.coffee-qr {
+  width: 64px; height: 64px;
+  border-radius: 16px;
+  background: var(--bone);
+  margin: 0.8rem auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  border: 2px dashed var(--bone-dark);
+}
+.coffee-qr:hover {
+  border-color: var(--fat);
+  background: var(--fat-light);
+  transform: scale(1.05);
+}
+.coffee-cup { font-size: 1.6rem; line-height: 1; }
+.coffee-tap-hint {
+  font-size: 0.55rem;
+  color: var(--tissue);
+  margin-top: 2px;
+}
+.coffee-expanded {
+  animation: fadeUp 0.4s ease;
+}
 </style>
 </head>
 <body>
@@ -1303,6 +1337,30 @@ body::before {
 
     <div style="text-align:center;margin-top:1rem;font-size:0.7rem;color:var(--tissue);">
       ⚠️ 本报告为创意作品，不代表医学建议
+    </div>
+
+    <!-- ☕ Coffee -->
+    <div class="coffee-section" id="coffeeSection">
+      <div style="text-align:center;font-size:0.85rem;color:var(--dark-soft);">
+        觉得有意思？请作者喝杯咖啡 ☕
+      </div>
+      <div class="coffee-qr" id="coffeeQR" onclick="toggleCoffeeQR()">
+        <div class="coffee-cup">☕</div>
+        <div class="coffee-tap-hint">点我展开</div>
+      </div>
+      <div class="coffee-expanded" id="coffeeExpanded" style="display:none;">
+        <div style="padding:1rem;text-align:center;">
+          <div style="width:140px;height:140px;margin:0 auto;background:var(--bone);border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:0.75rem;color:var(--dark-soft);line-height:1.6;">
+            📱<br>微信赞赏码<br><span style="font-size:0.65rem;">(放你的赞赏码)</span>
+          </div>
+          <div style="margin-top:10px;font-size:0.75rem;color:var(--tissue);">
+            💛 每一杯咖啡都是一份创作动力
+          </div>
+          <div style="margin-top:8px;font-size:0.8rem;color:var(--vein);font-weight:600;">
+            「你的身体是你最忠实的室友」
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </section>
@@ -2341,6 +2399,18 @@ const reportObserver = new IntersectionObserver((entries) => {
   });
 }, { threshold: 0.3 });
 reportObserver.observe(document.getElementById('scene9'));
+
+function toggleCoffeeQR() {
+  const expanded = document.getElementById('coffeeExpanded');
+  const qr = document.getElementById('coffeeQR');
+  if (expanded.style.display === 'none') {
+    expanded.style.display = 'block';
+    qr.style.display = 'none';
+  } else {
+    expanded.style.display = 'none';
+    qr.style.display = 'flex';
+  }
+}
 
 function restartAll() {
   Object.assign(state, {
